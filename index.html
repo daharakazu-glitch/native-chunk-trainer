@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChunkEar Studio — ネイティブ英語チャンク音声＆シャドウイング練習</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">🎧</span>
+          <div>
+            <h1 class="brand-title">ChunkEar Studio</h1>
+            <p class="brand-sub">US &amp; UK ネイティブ日常チャンク120選</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="accent-switcher" role="group" aria-label="英語アクセント選択">
+          <button type="button" class="accent-btn" data-accent="us" aria-pressed="true">🇺🇸 US</button>
+          <button type="button" class="accent-btn" data-accent="uk" aria-pressed="false">🇬🇧 UK</button>
+          <button type="button" class="accent-btn" data-accent="mix" aria-pressed="false">🌎 Mix</button>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="stat-pill" id="header-goal-pill" title="今日の学習目標">
+          <span class="stat-pill-icon">🎯</span>
+          <span id="header-goal-text">今日 0/15</span>
+        </div>
+        <div class="stat-pill stat-pill-streak" id="header-streak-pill" title="連続学習日数">
+          <span class="stat-pill-icon">🔥</span>
+          <span id="header-streak-text">0日</span>
+        </div>
+        <button type="button" class="icon-btn" id="btn-shortcuts" title="キーボードショートカット" aria-label="キーボードショートカット">⌨️</button>
+        <button type="button" class="icon-btn" id="btn-theme" title="ライト/ダーク切替" aria-label="テーマ切替">🌓</button>
+        <button type="button" class="icon-btn" id="btn-settings" title="音声・学習設定" aria-label="設定を開く">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Primary Tab Navigation -->
+    <nav class="main-tabs" role="tablist" aria-label="メインメニュー">
+      <div class="main-tabs-list">
+        <button type="button" class="tab-btn active" role="tab" id="tab-practice" aria-selected="true" aria-controls="panel-practice" data-tab="practice">
+          <span class="tab-icon">🎙️</span> 音声・シャドウイング練習
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-library" aria-selected="false" aria-controls="panel-library" data-tab="library">
+          <span class="tab-icon">📚</span> チャンク一覧 <span class="tab-count" id="library-total-badge">120</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-progress" aria-selected="false" aria-controls="panel-progress" data-tab="progress">
+          <span class="tab-icon">📊</span> 進捗ダッシュボード
+        </button>
+      </div>
+
+      <div class="typography-quick-bar" aria-label="フォントと文字サイズ設定">
+        <label class="sr-only" for="quick-font-select">フォント切替</label>
+        <select id="quick-font-select" class="select-control select-sm font-select" title="フォントを切り替え">
+          <option value="system">Aa 標準フォント</option>
+          <option value="arial">Arial</option>
+          <option value="times">Times New Roman</option>
+          <option value="georgia">Georgia</option>
+          <option value="helvetica">Helvetica Neue</option>
+          <option value="verdana">Verdana</option>
+          <option value="rounded">丸ゴシック系</option>
+          <option value="mono">Monospace</option>
+        </select>
+        <div class="font-size-stepper" role="group" aria-label="文字サイズ調整">
+          <button type="button" class="stepper-btn" id="btn-font-dec" title="文字を小さく">A−</button>
+          <button type="button" class="stepper-val" id="btn-font-reset" title="クリックで100%に戻す">100%</button>
+          <button type="button" class="stepper-btn" id="btn-font-inc" title="文字を大きく">A+</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- PANEL 1: PRACTICE STUDIO -->
+      <section id="panel-practice" class="tab-panel active" role="tabpanel" aria-labelledby="tab-practice">
+        <!-- Mode & Deck Controls -->
+        <div class="studio-toolbar">
+          <div class="mode-pills" role="group" aria-label="練習モード">
+            <button type="button" class="mode-pill active" data-mode="eigomimi">
+              <span class="mode-emoji">👂</span>
+              <span>英語耳フロー</span>
+            </button>
+            <button type="button" class="mode-pill" data-mode="shadowing">
+              <span class="mode-emoji">🎙️</span>
+              <span>シャドウイング</span>
+            </button>
+            <button type="button" class="mode-pill" data-mode="flash">
+              <span class="mode-emoji">⚡</span>
+              <span>瞬間英作文</span>
+            </button>
+            <button type="button" class="mode-pill" data-mode="playlist">
+              <span class="mode-emoji">🔁</span>
+              <span>聞き流し連続</span>
+            </button>
+          </div>
+
+          <div class="deck-controls">
+            <label class="sr-only" for="practice-deck-select">練習デッキ選択</label>
+            <select id="practice-deck-select" class="select-control">
+              <option value="all">すべて (120選)</option>
+              <option value="unmastered">未習得のみ</option>
+              <option value="learning">練習中のみ</option>
+              <option value="favorites">お気に入りのみ</option>
+              <option value="region:us">🇺🇸 US頻出のみ</option>
+              <option value="region:uk">🇬🇧 UK頻出のみ</option>
+              <optgroup label="カテゴリ別" id="practice-deck-categories"></optgroup>
+            </select>
+            <button type="button" class="btn btn-subtle" id="btn-shuffle" aria-pressed="false" title="順番をシャッフル">🔀 シャッフル</button>
+          </div>
+        </div>
+
+        <!-- Mode Description Banner -->
+        <div class="mode-hint-bar" id="mode-hint-bar">
+          <span class="mode-hint-text" id="mode-hint-text"></span>
+          <div class="mode-hint-actions" id="mode-hint-actions"></div>
+        </div>
+
+        <!-- Studio Grid: Card + Side Controls -->
+        <div class="studio-layout">
+          <div class="studio-primary">
+            <!-- Active Step Indicator -->
+            <div class="flow-status-bar" id="flow-status-bar" aria-live="polite">
+              <span class="status-dot" id="status-dot"></span>
+              <span id="flow-status-label">待機中 — 再生ボタン（または Space）でスタート</span>
+              <span class="deck-counter" id="deck-counter">1 / 120</span>
+            </div>
+
+            <!-- Main Chunk Card -->
+            <article class="chunk-card" id="practice-card">
+              <div class="chunk-card-header">
+                <div class="chunk-badges" id="practice-badges"></div>
+                <div class="chunk-card-actions">
+                  <button type="button" class="fav-btn" id="btn-practice-fav" aria-label="お気に入り切替" title="お気に入り">☆</button>
+                  <div class="status-segmented" role="group" aria-label="習得ステータス">
+                    <button type="button" class="status-seg-btn" data-status="new">未学習</button>
+                    <button type="button" class="status-seg-btn" data-status="learning">練習中</button>
+                    <button type="button" class="status-seg-btn" data-status="mastered">習得済</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Japanese Prompt (always helpful, primary in Eigo-Mimi & Flash) -->
+              <div class="ja-block">
+                <p class="ja-chunk" id="practice-ja"></p>
+                <p class="ja-sentence" id="practice-sentence-ja"></p>
+              </div>
+
+              <!-- English Chunk & Example Sentence with Karaoke Word Spans -->
+              <div class="en-block" id="practice-en-block">
+                <div class="en-block-toolbar">
+                  <div class="target-toggle" role="group" aria-label="読み上げ対象">
+                    <button type="button" class="mini-pill" data-target="chunk">チャンク</button>
+                    <button type="button" class="mini-pill" data-target="sentence">例文</button>
+                    <button type="button" class="mini-pill active" data-target="both">両方</button>
+                  </div>
+                  <button type="button" class="btn-link" id="btn-toggle-en-visibility">🙈 英語を隠す</button>
+                </div>
+
+                <div class="en-content" id="practice-en-content">
+                  <h2 class="en-chunk-text" id="practice-chunk-text"></h2>
+                  <p class="en-sentence-text" id="practice-sentence-text"></p>
+                </div>
+
+                <button type="button" class="reveal-overlay hidden" id="btn-reveal-en">
+                  <span>👁️ クリックまたは Space で英語を表示</span>
+                </button>
+              </div>
+
+              <!-- US / UK Comparison Box (shown when available) -->
+              <div class="usuk-compare hidden" id="practice-usuk-box">
+                <div class="usuk-item">
+                  <span class="usuk-tag">🇺🇸 US表現</span>
+                  <span class="usuk-text" id="practice-us-alt"></span>
+                  <button type="button" class="mini-play-btn" id="btn-play-us-alt" title="US音声で再生">▶</button>
+                </div>
+                <div class="usuk-item">
+                  <span class="usuk-tag">🇬🇧 UK表現</span>
+                  <span class="usuk-text" id="practice-uk-alt"></span>
+                  <button type="button" class="mini-play-btn" id="btn-play-uk-alt" title="UK音声で再生">▶</button>
+                </div>
+              </div>
+
+              <!-- Phonetic & Nuance Tips -->
+              <div class="tips-grid">
+                <div class="tip-box">
+                  <div class="tip-label">🔊 発音・リンキングのコツ</div>
+                  <p class="tip-text" id="practice-phonetic"></p>
+                </div>
+                <div class="tip-box">
+                  <div class="tip-label">💡 ネイティブの使い方・ニュアンス</div>
+                  <p class="tip-text" id="practice-nuance"></p>
+                </div>
+              </div>
+
+              <!-- Quick Response Self-Grading (shown in Flash / Quick Response mode) -->
+              <div class="quiz-grade-bar hidden" id="quiz-grade-bar">
+                <span class="quiz-grade-prompt">口からスッと出ましたか？</span>
+                <div class="quiz-grade-buttons">
+                  <button type="button" class="btn grade-btn grade-again" data-grade="again">😅 まだ (もう1回)</button>
+                  <button type="button" class="btn grade-btn grade-almost" data-grade="almost">🤔 惜しい (練習中)</button>
+                  <button type="button" class="btn grade-btn grade-easy" data-grade="easy">✨ 言えた！ (習得済)</button>
+                </div>
+              </div>
+
+              <!-- Primary Transport Controls -->
+              <div class="transport-bar">
+                <button type="button" class="btn btn-icon-label" id="btn-prev" title="前のチャンク (←)">⏮ 前へ</button>
+                <button type="button" class="btn btn-primary btn-play-main" id="btn-play-main">
+                  <span id="btn-play-icon">▶</span>
+                  <span id="btn-play-label">再生スタート</span>
+                </button>
+                <button type="button" class="btn btn-icon-label" id="btn-next" title="次のチャンク (→)">次へ ⏭</button>
+              </div>
+
+              <div class="secondary-audio-bar">
+                <div class="quick-plays">
+                  <button type="button" class="btn btn-subtle btn-sm" id="btn-play-slow" title="ゆっくり再生 (S)">🐢 ゆっくり</button>
+                  <button type="button" class="btn btn-subtle btn-sm" id="btn-compare-us" title="アメリカ英語で再生">🇺🇸 USで聞く</button>
+                  <button type="button" class="btn btn-subtle btn-sm" id="btn-compare-uk" title="イギリス英語で再生">🇬🇧 UKで聞く</button>
+                </div>
+                <div class="speed-control">
+                  <label for="speed-slider">速度 <strong id="speed-value">1.00x</strong></label>
+                  <input type="range" id="speed-slider" min="0.6" max="1.3" step="0.05" value="1.0" />
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Right Column: Shadowing Recorder & Speech Check Studio -->
+          <aside class="studio-side">
+            <!-- Shadowing Recording Card -->
+            <div class="side-card">
+              <div class="side-card-head">
+                <h3>🎙️ シャドウイング録音</h3>
+                <span class="badge-soft" id="rec-status-badge">準備OK</span>
+              </div>
+              <p class="side-card-desc">
+                お手本に重ねて声に出し、録音して自分の発音やリズムを聞き比べましょう。
+              </p>
+
+              <div class="waveform-wrap">
+                <canvas id="waveform-canvas" width="280" height="56" aria-label="録音波形"></canvas>
+                <span class="waveform-placeholder" id="waveform-placeholder">マイク録音すると波形が表示されます</span>
+              </div>
+
+              <div class="recorder-buttons">
+                <button type="button" class="btn btn-record" id="btn-record-toggle">
+                  <span class="rec-dot" aria-hidden="true"></span>
+                  <span id="btn-record-label">録音スタート (R)</span>
+                </button>
+                <div class="recorder-playback-row">
+                  <button type="button" class="btn btn-subtle btn-sm" id="btn-play-mine" disabled>▶ 自分の声</button>
+                  <button type="button" class="btn btn-subtle btn-sm" id="btn-ab-compare" disabled title="お手本→自分の声を連続再生 (A)">🔁 A/B比較</button>
+                </div>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-auto-record" />
+                <span>シャドウイング再生と同時に自動録音する</span>
+              </label>
+
+              <div class="shadow-repeat-row">
+                <label for="shadow-repeat-select">シャドウイング反復回数</label>
+                <select id="shadow-repeat-select" class="select-control select-sm">
+                  <option value="1">1回</option>
+                  <option value="3" selected>3回ループ</option>
+                  <option value="5">5回ループ</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Speech Recognition Pronunciation Check -->
+            <div class="side-card">
+              <div class="side-card-head">
+                <h3>🗣️ 音声認識チェック</h3>
+                <span class="badge-soft" id="recog-score-badge">—</span>
+              </div>
+              <p class="side-card-desc">
+                英語を発話すると、チャンクの単語が正しく認識されたかリアルタイム判定します。
+              </p>
+              <button type="button" class="btn btn-accent-outline btn-full" id="btn-speech-check">
+                🎤 話して発音チェック
+              </button>
+              <div class="recog-result hidden" id="recog-result">
+                <div class="recog-words" id="recog-words"></div>
+                <p class="recog-heard" id="recog-heard"></p>
+              </div>
+            </div>
+
+            <!-- Current Chunk Stats -->
+            <div class="side-card side-card-compact">
+              <div class="mini-stat-row">
+                <span>このチャンクの再生回数</span>
+                <strong id="chunk-stat-plays">0回</strong>
+              </div>
+              <div class="mini-stat-row">
+                <span>シャドウイング録音回数</span>
+                <strong id="chunk-stat-shadows">0回</strong>
+              </div>
+              <div class="mini-stat-row">
+                <span>最終練習日</span>
+                <strong id="chunk-stat-last">未練習</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- PANEL 2: CHUNK LIBRARY -->
+      <section id="panel-library" class="tab-panel" role="tabpanel" aria-labelledby="tab-library">
+        <div class="library-header">
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="search" id="library-search" class="search-input" placeholder="英語フレーズ・日本語訳・ニュアンスで検索..." />
+          </div>
+          <div class="library-header-actions">
+            <button type="button" class="btn btn-primary" id="btn-practice-filtered">▶ 絞り込み結果を練習</button>
+            <button type="button" class="btn btn-subtle" id="btn-open-add-chunk">＋ マイチャンク追加</button>
+          </div>
+        </div>
+
+        <div class="library-filters">
+          <select id="filter-category" class="select-control" aria-label="カテゴリ絞り込み">
+            <option value="all">すべてのカテゴリ</option>
+          </select>
+          <select id="filter-region" class="select-control" aria-label="地域絞り込み">
+            <option value="all">すべての地域 (US/UK)</option>
+            <option value="both">US・UK 共通</option>
+            <option value="us">🇺🇸 US 頻出</option>
+            <option value="uk">🇬🇧 UK 頻出</option>
+          </select>
+          <select id="filter-status" class="select-control" aria-label="習得状況絞り込み">
+            <option value="all">すべてのステータス</option>
+            <option value="new">未学習</option>
+            <option value="learning">練習中</option>
+            <option value="mastered">習得済み</option>
+            <option value="favorites">★ お気に入り</option>
+          </select>
+          <span class="library-result-count" id="library-result-count">120件</span>
+        </div>
+
+        <div class="library-grid" id="library-grid"></div>
+      </section>
+
+      <!-- PANEL 3: PROGRESS DASHBOARD -->
+      <section id="panel-progress" class="tab-panel" role="tabpanel" aria-labelledby="tab-progress">
+        <div class="progress-kpi-grid" id="progress-kpi-grid"></div>
+
+        <div class="progress-charts-grid">
+          <div class="dashboard-card">
+            <div class="dashboard-card-head">
+              <h3>📅 過去14日間の学習アクティビティ</h3>
+              <span class="dashboard-sub">学習したチャンク数</span>
+            </div>
+            <div class="bar-chart" id="activity-bar-chart"></div>
+          </div>
+
+          <div class="dashboard-card">
+            <div class="dashboard-card-head">
+              <h3>🌎 US / UK リスニングバランス</h3>
+              <span class="dashboard-sub" id="accent-balance-label">0回再生</span>
+            </div>
+            <div class="balance-viz" id="accent-balance-viz"></div>
+            <div class="dashboard-card-head" style="margin-top: 1.25rem;">
+              <h3>🏆 習得ステータス内訳</h3>
+            </div>
+            <div class="status-breakdown" id="status-breakdown"></div>
+          </div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="dashboard-card-head">
+            <h3>📂 カテゴリ別 習得進捗</h3>
+            <span class="dashboard-sub">カテゴリを選んでそのまま練習できます</span>
+          </div>
+          <div class="category-progress-grid" id="category-progress-grid"></div>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="dashboard-card-head">
+            <h3>🕒 最近の練習ログ</h3>
+            <button type="button" class="btn btn-subtle btn-sm" id="btn-export-quick">💾 進捗をバックアップ</button>
+          </div>
+          <ul class="history-list" id="history-list"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: SETTINGS -->
+  <dialog id="modal-settings" class="app-dialog" aria-labelledby="settings-title">
+    <div class="dialog-header">
+      <h2 id="settings-title">⚙️ 音声・学習設定</h2>
+      <button type="button" class="icon-btn dialog-close" data-close-dialog aria-label="閉じる">✕</button>
+    </div>
+    <div class="dialog-body">
+      <fieldset class="settings-group">
+        <legend>音声エンジン（自然なネイティブ発音）</legend>
+        <div class="form-row">
+          <label for="select-audio-engine">音声ソース</label>
+          <select id="select-audio-engine" class="select-control">
+            <option value="neural">✨ ニューラルネイティブ音声（US: Ava &amp; Andrew / UK: Sonia &amp; Ryan — おすすめ）</option>
+            <option value="browser">💻 ブラウザ内蔵音声（カスタムボイス選択用）</option>
+          </select>
+        </div>
+        <p style="margin:0;font-size:0.78rem;color:var(--text-muted);" id="neural-engine-status">
+          高音質ニューラル音声（120チャンク全収録・ピッチ維持スロー再生対応）が有効です。マイチャンクのみブラウザ音声を使用します。
+        </p>
+        <div class="form-row">
+          <label for="select-us-voice">🇺🇸 アメリカ英語フォールバック (en-US)</label>
+          <div class="voice-row">
+            <select id="select-us-voice" class="select-control"></select>
+            <button type="button" class="btn btn-subtle btn-sm" id="btn-test-us">試聴</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="select-uk-voice">🇬🇧 イギリス英語ボイス (en-GB)</label>
+          <div class="voice-row">
+            <select id="select-uk-voice" class="select-control"></select>
+            <button type="button" class="btn btn-subtle btn-sm" id="btn-test-uk">試聴</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="select-ja-voice">🇯🇵 日本語ボイス (ja-JP)</label>
+          <div class="voice-row">
+            <select id="select-ja-voice" class="select-control"></select>
+            <button type="button" class="btn btn-subtle btn-sm" id="btn-test-ja">試聴</button>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="settings-group">
+        <legend>英語耳フロー（YouTubeスタイル自動再生）設定</legend>
+        <label class="checkbox-row">
+          <input type="checkbox" id="cfg-step-ja" />
+          <span>① 日本語を読み上げる</span>
+        </label>
+        <div class="form-row form-row-inline">
+          <label for="cfg-pause-sec">② 考えるポーズ時間（秒）</label>
+          <input type="number" id="cfg-pause-sec" class="input-control input-sm" min="0" max="8" step="0.5" value="2.0" />
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="cfg-step-normal1" />
+          <span>③ 英語（標準速度）を再生</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="cfg-step-slow" />
+          <span>④ 英語（ゆっくり再生）を再生</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="cfg-step-normal2" />
+          <span>⑤ 仕上げの英語（標準速度）をもう一度再生</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="cfg-auto-advance" />
+          <span>1チャンク終了後、自動的に次へ進む</span>
+        </label>
+        <div class="form-row form-row-inline">
+          <label for="cfg-slow-rate">ゆっくり再生の速度</label>
+          <input type="number" id="cfg-slow-rate" class="input-control input-sm" min="0.5" max="0.95" step="0.05" value="0.72" />
+        </div>
+      </fieldset>
+
+      <fieldset class="settings-group">
+        <legend>🔤 フォント・文字サイズ設定</legend>
+        <div class="form-row">
+          <label for="cfg-font-family">フォント</label>
+          <select id="cfg-font-family" class="select-control">
+            <option value="system">システム標準（Sans-serif）</option>
+            <option value="arial">Arial</option>
+            <option value="times">Times New Roman</option>
+            <option value="georgia">Georgia（セリフ体）</option>
+            <option value="helvetica">Helvetica Neue</option>
+            <option value="verdana">Verdana（広め・見やすい）</option>
+            <option value="rounded">丸ゴシック系</option>
+            <option value="mono">Monospace（等幅）</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-row-inline">
+            <label for="cfg-font-size">文字サイズ <strong id="cfg-font-size-val">100%</strong></label>
+            <button type="button" class="btn-link" id="cfg-font-reset-btn">標準 (100%) に戻す</button>
+          </div>
+          <input type="range" id="cfg-font-size" min="80" max="150" step="5" value="100" />
+          <div class="font-presets-row">
+            <button type="button" class="btn btn-subtle btn-sm font-preset-btn" data-size="85">小</button>
+            <button type="button" class="btn btn-subtle btn-sm font-preset-btn" data-size="100">標準</button>
+            <button type="button" class="btn btn-subtle btn-sm font-preset-btn" data-size="115">大</button>
+            <button type="button" class="btn btn-subtle btn-sm font-preset-btn" data-size="130">特大</button>
+            <button type="button" class="btn btn-subtle btn-sm font-preset-btn" data-size="145">最大</button>
+          </div>
+        </div>
+        <div class="font-preview-box" id="font-preview-box">
+          <div class="font-preview-en">Fair enough, it's been a long week.</div>
+          <div class="font-preview-ja">なるほどね、長い一週間だったもんね。</div>
+        </div>
+      </fieldset>
+
+      <fieldset class="settings-group">
+        <legend>目標・データ管理</legend>
+        <div class="form-row form-row-inline">
+          <label for="cfg-daily-goal">1日の目標チャンク数</label>
+          <input type="number" id="cfg-daily-goal" class="input-control input-sm" min="5" max="120" step="5" value="15" />
+        </div>
+        <div class="data-actions-row">
+          <button type="button" class="btn btn-subtle btn-sm" id="btn-export-json">📤 JSONエクスポート</button>
+          <label class="btn btn-subtle btn-sm file-btn">
+            📥 JSONインポート
+            <input type="file" id="input-import-json" accept="application/json" hidden />
+          </label>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="btn-reset-progress">🗑️ 進捗をリセット</button>
+        </div>
+      </fieldset>
+    </div>
+  </dialog>
+
+  <!-- MODAL: ADD CUSTOM CHUNK -->
+  <dialog id="modal-add-chunk" class="app-dialog" aria-labelledby="add-chunk-title">
+    <div class="dialog-header">
+      <h2 id="add-chunk-title">＋ マイチャンクを追加</h2>
+      <button type="button" class="icon-btn dialog-close" data-close-dialog aria-label="閉じる">✕</button>
+    </div>
+    <form id="form-add-chunk" class="dialog-body">
+      <div class="form-row">
+        <label for="new-chunk-en">英語チャンク <span class="req">*</span></label>
+        <input type="text" id="new-chunk-en" class="input-control" required placeholder="例: That makes two of us." />
+      </div>
+      <div class="form-row">
+        <label for="new-chunk-ja">日本語の意味 <span class="req">*</span></label>
+        <input type="text" id="new-chunk-ja" class="input-control" required placeholder="例: 私も同じだよ" />
+      </div>
+      <div class="form-row">
+        <label for="new-sentence-en">例文（英語）</label>
+        <input type="text" id="new-sentence-en" class="input-control" placeholder="例: I could really use a holiday. — That makes two of us!" />
+      </div>
+      <div class="form-row">
+        <label for="new-sentence-ja">例文（日本語訳）</label>
+        <input type="text" id="new-sentence-ja" class="input-control" placeholder="例: 本当に休暇が欲しいよ。— 私も全く同じだよ！" />
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label for="new-chunk-category">カテゴリ</label>
+          <select id="new-chunk-category" class="select-control"></select>
+        </div>
+        <div class="form-row">
+          <label for="new-chunk-region">地域</label>
+          <select id="new-chunk-region" class="select-control">
+            <option value="both">US・UK 共通</option>
+            <option value="us">🇺🇸 US 頻出</option>
+            <option value="uk">🇬🇧 UK 頻出</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="new-chunk-phonetic">発音・リンキングメモ（任意）</label>
+        <input type="text" id="new-chunk-phonetic" class="input-control" placeholder="例: two of us → トゥーアヴァス" />
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-subtle" data-close-dialog>キャンセル</button>
+        <button type="submit" class="btn btn-primary">追加して保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL: KEYBOARD SHORTCUTS -->
+  <dialog id="modal-shortcuts" class="app-dialog app-dialog-sm" aria-labelledby="shortcuts-title">
+    <div class="dialog-header">
+      <h2 id="shortcuts-title">⌨️ キーボードショートカット</h2>
+      <button type="button" class="icon-btn dialog-close" data-close-dialog aria-label="閉じる">✕</button>
+    </div>
+    <div class="dialog-body">
+      <ul class="shortcut-list">
+        <li><kbd>Space</kbd><span>再生スタート / 停止</span></li>
+        <li><kbd>←</kbd> / <kbd>→</kbd><span>前 / 次のチャンクへ移動</span></li>
+        <li><kbd>S</kbd><span>ゆっくり再生</span></li>
+        <li><kbd>R</kbd><span>シャドウイング録音 開始 / 停止</span></li>
+        <li><kbd>A</kbd><span>お手本 → 自分の声 A/B比較再生</span></li>
+        <li><kbd>H</kbd><span>英語テキストを隠す / 表示</span></li>
+        <li><kbd>M</kbd><span>「習得済」をトグル</span></li>
+      </ul>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
